@@ -1,0 +1,73 @@
+name: Release
+
+# Builds standalone `stratum` binaries for each supported platform and attaches them to
+# a GitHub release, using the same scripts/build-binary.mjs verified locally in development.
+# Triggered by pushing a version tag: git tag v0.1.0 && git push origin v0.1.0
+
+on:
+  push:
+    tags:
+      - "v*.*.*"
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: macos-14 # arm64 runner
+            pkg-target: node22-macos-arm64
+            asset-platform: macos-arm64
+          - os: macos-13 # x64 runner
+            pkg-target: node22-macos-x64
+            asset-platform: macos-x64
+          - os: ubuntu-latest
+            pkg-target: node22-linux-x64
+            asset-platform: linux-x64
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - run: npm ci
+
+      - run: node scripts/build-binary.mjs ${{ matrix.pkg-target }}
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: stratum-${{ matrix.asset-platform }}
+          path: release/stratum-${{ matrix.asset-platform }}.tar.gz
+
+  release:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+          merge-multiple: true
+
+      - name: Create release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: artifacts/*.tar.gz
+          generate_release_notes: true
+
+  publish-npm:
+    needs: release
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          registry-url: "https://registry.npmjs.org"
+      - run: npm ci
+      - run: npm publish
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}

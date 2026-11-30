@@ -1,0 +1,87 @@
+{
+  "name": "stratum-db",
+  "version": "0.1.0",
+  "description": "A single-file embedded database with automatic, zero-config version history. SQLite's ergonomics, git's memory.",
+  "keywords": [
+    "database",
+    "sqlite",
+    "versioning",
+    "audit-log",
+    "time-travel",
+    "embedded-database",
+    "cli"
+  ],
+  "license": "MIT",
+  "author": "Stratum contributors",
+  "homepage": "https://github.com/prakriti31/stratum#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/prakriti31/stratum.git"
+  },
+  "bugs": {
+    "url": "https://github.com/prakriti31/stratum/issues"
+  },
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "bin": {
+    "stratum": "./bin/stratum.js"
+  },
+  "files": [
+    "dist",
+    "bin",
+    "src/web/client/dist",
+    "README.md",
+    "LICENSE",
+    "CLAUDE.md"
+  ],
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "scripts": {
+    "dev": "tsx watch src/cli/index.ts",
+    "build": "npm run build:server && npm run build:client",
+    "build:server": "tsc -p tsconfig.json",
+    "build:client": "npm run build --workspace=src/web/client",
+    "clean": "rm -rf dist src/web/client/dist",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "lint": "eslint src test --ext .ts,.tsx",
+    "format": "prettier --write \"src/**/*.{ts,tsx}\" \"test/**/*.ts\"",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "link": "npm run build && npm link",
+    "build:binary": "node scripts/build-binary.mjs",
+    "prepublishOnly": "npm run build"
+  },
+  "workspaces": [
+    "src/web/client"
+  ],
+  "dependencies": {
+    "better-sqlite3": "^13.0.2",
+    "chalk": "^4.1.2",
+    "chrono-node": "^2.7.7",
+    "cli-table3": "^0.6.5",
+    "commander": "^12.1.0",
+    "express": "^4.21.2"
+  },
+  "devDependencies": {
+    "@types/better-sqlite3": "^7.6.12",
+    "@types/express": "^4.17.21",
+    "@types/node": "^22.10.5",
+    "@typescript-eslint/eslint-plugin": "^8.19.1",
+    "@typescript-eslint/parser": "^8.19.1",
+    "@yao-pkg/pkg": "^6.22.0",
+    "esbuild": "^0.28.1",
+    "eslint": "^8.57.1",
+    "prettier": "^3.4.2",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.3",
+    "vitest": "^2.1.8"
+  }
+}

@@ -1,0 +1,16 @@
+node_modules/
+dist/
+*.strat
+*.strat-journal
+*.strat-wal
+*.strat-shm
+.DS_Store
+*.log
+coverage/
+src/web/client/dist/
+src/web/client/node_modules/
+.env
+*.tsbuildinfo
+release/
+*.tgz
+.claude/
