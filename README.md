@@ -2,7 +2,7 @@
 
 **A single-file database that remembers everything, automatically.**
 
-**Live demo: [LIVE_URL](https://LIVE_URL)** — a public sandbox of the web UI with a sample database. Edit anything, then scrub back through time; it resets itself every 30 minutes.
+**Live demo: [tidemark-delta-lac.vercel.app](https://tidemark-delta-lac.vercel.app)** — a public sandbox of the web UI with a sample database. Edit anything, then scrub back through time; it resets itself every 30 minutes.
 
 ![The Tidemark web UI: the Time Machine scrubbed back to an earlier version of the customers table](docs/assets/time-machine.png)
 
@@ -56,7 +56,7 @@ Prebuilt single-file binaries are produced by [the release workflow](.github/wor
 
 ## Web UI
 
-`tidemark serve mydb` opens a local web UI (the same one as the [live demo](https://LIVE_URL)):
+`tidemark serve mydb` opens a local web UI (the same one as the [live demo](https://tidemark-delta-lac.vercel.app)):
 
 - **Time Machine** — drag or replay through every version of a table; snapshot tags sit on the timeline.
 - **Row history** — open any row to see each change to it as a timeline: who, when, and old → new values.
