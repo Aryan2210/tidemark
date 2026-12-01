@@ -4,8 +4,8 @@ import { QueryEngine } from "./query.js";
 import { VersionedStore } from "./storage.js";
 import type { QueryResult } from "./types.js";
 
-/** A single open Stratum database: the SQLite handle, the write-interception layer, and the query grammar on top of it. */
-export class StratumDatabase {
+/** A single open Tidemark database: the SQLite handle, the write-interception layer, and the query grammar on top of it. */
+export class TidemarkDatabase {
   readonly raw: Database.Database;
   readonly store: VersionedStore;
   readonly engine: QueryEngine;

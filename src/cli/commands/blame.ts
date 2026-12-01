@@ -2,7 +2,7 @@ import type { Command } from "commander";
 import fs from "node:fs";
 import chalk from "chalk";
 import {
-  StratumDatabase,
+  TidemarkDatabase,
   getBlame,
   requireTable,
   resolveDbPath,
@@ -20,16 +20,16 @@ export function registerBlame(program: Command): void {
       "after",
       `
 Example:
-  $ stratum blame mydb users --where "id=42"`,
+  $ tidemark blame mydb users --where "id=42"`,
     )
     .action((dbName: string, table: string, opts: { where?: string }) => {
       const filePath = resolveDbPath(dbName);
       if (!fs.existsSync(filePath)) {
-        console.error(chalk.red(`Error: ${filePath} doesn't exist. Run "stratum init ${dbName}" first.`));
+        console.error(chalk.red(`Error: ${filePath} doesn't exist. Run "tidemark init ${dbName}" first.`));
         process.exitCode = 1;
         return;
       }
-      const db = new StratumDatabase(filePath);
+      const db = new TidemarkDatabase(filePath);
       try {
         requireTable(db.raw, table);
         const rowIds = resolveRowIdsFromWhere(db.raw, table, opts.where ?? null);

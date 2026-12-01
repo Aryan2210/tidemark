@@ -5,15 +5,15 @@ A migration script goes out that's supposed to downgrade *inactive* accounts to 
 ## Before you run anything risky: snapshot
 
 ```bash
-stratum snapshot billing --tag=pre-migration
+tidemark snapshot billing --tag=pre-migration
 ```
 
-This tags the current point in time so you have a clean name to come back to, instead of hunting for a timestamp later. (Stratum versions every write automatically, so you don't strictly *need* a snapshot to roll back — but a tag is easier to reason about than "whatever the database looked like at 14:32:07.")
+This tags the current point in time so you have a clean name to come back to, instead of hunting for a timestamp later. (Tidemark versions every write automatically, so you don't strictly *need* a snapshot to roll back — but a tag is easier to reason about than "whatever the database looked like at 14:32:07.")
 
 ## The migration runs, and it's wrong
 
 ```bash
-stratum query billing "UPDATE accounts SET plan = 'free', credit_limit = 0"
+tidemark query billing "UPDATE accounts SET plan = 'free', credit_limit = 0"
 ```
 
 ```
@@ -25,7 +25,7 @@ All three rows updated. That's the bug — it should have been one.
 ## See exactly what changed before you touch anything
 
 ```bash
-stratum diff billing --table=accounts --from=pre-migration --to=NOW
+tidemark diff billing --table=accounts --from=pre-migration --to=NOW
 ```
 
 ```
@@ -44,7 +44,7 @@ stratum diff billing --table=accounts --from=pre-migration --to=NOW
 ## Roll back
 
 ```bash
-stratum rollback billing --table=accounts --to=pre-migration
+tidemark rollback billing --table=accounts --to=pre-migration
 ```
 
 ```
@@ -52,7 +52,7 @@ Rolled back 1 table to pre-migration: 0 inserted, 3 updated, 0 deleted.
 ```
 
 ```bash
-stratum query billing "SELECT * FROM accounts"
+tidemark query billing "SELECT * FROM accounts"
 ```
 
 ```
@@ -69,4 +69,4 @@ Back to the correct state — including the one account that genuinely *should* 
 
 ## The part that matters: nothing was deleted
 
-`ROLLBACK` doesn't rewrite history — it applies the old state as *new*, fully-versioned writes. Run `stratum blame billing accounts --where "id=1"` afterward and you'll still see the bad `free`/`0` write in the trail, right next to the rollback that fixed it. If someone asks "wait, did that migration actually break something in prod?" six months from now, the answer is still in the database, not lost the moment you fixed it.
+`ROLLBACK` doesn't rewrite history — it applies the old state as *new*, fully-versioned writes. Run `tidemark blame billing accounts --where "id=1"` afterward and you'll still see the bad `free`/`0` write in the trail, right next to the rollback that fixed it. If someone asks "wait, did that migration actually break something in prod?" six months from now, the answer is still in the database, not lost the moment you fixed it.

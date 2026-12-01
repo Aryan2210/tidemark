@@ -2,7 +2,7 @@ import type { Command } from "commander";
 import fs from "node:fs";
 import chalk from "chalk";
 import {
-  StratumDatabase,
+  TidemarkDatabase,
   reconstructTableAsOf,
   requireTable,
   resolveDbPath,
@@ -24,13 +24,13 @@ export function registerExport(program: Command): void {
       "after",
       `
 Examples:
-  $ stratum export mydb --table=users --format=csv
-  $ stratum export mydb --table=users --as-of='yesterday' --format=json --out=snapshot.json`,
+  $ tidemark export mydb --table=users --format=csv
+  $ tidemark export mydb --table=users --as-of='yesterday' --format=json --out=snapshot.json`,
     )
     .action((dbName: string, opts: { table: string; asOf?: string; format: string; out?: string }) => {
       const filePath = resolveDbPath(dbName);
       if (!fs.existsSync(filePath)) {
-        console.error(chalk.red(`Error: ${filePath} doesn't exist. Run "stratum init ${dbName}" first.`));
+        console.error(chalk.red(`Error: ${filePath} doesn't exist. Run "tidemark init ${dbName}" first.`));
         process.exitCode = 1;
         return;
       }
@@ -41,7 +41,7 @@ Examples:
         return;
       }
 
-      const db = new StratumDatabase(filePath);
+      const db = new TidemarkDatabase(filePath);
       try {
         requireTable(db.raw, opts.table);
         const cols = db.raw.prepare(`PRAGMA table_info("${opts.table}")`).all() as { name: string }[];

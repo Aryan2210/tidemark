@@ -17,9 +17,9 @@ export interface ReconstructedRow {
 }
 
 /**
- * Rebuilds every row of `table` as it existed at `cutoffTxId` (a __stratum_tx id, inclusive),
+ * Rebuilds every row of `table` as it existed at `cutoffTxId` (a __tidemark_tx id, inclusive),
  * from column-level history. Filtering/ordering by tx_id rather than the changed_at timestamp
- * matters: __stratum_tx is a single strictly-increasing sequence, so it stays unambiguous even
+ * matters: __tidemark_tx is a single strictly-increasing sequence, so it stays unambiguous even
  * when two writes land in the same millisecond — routine for back-to-back scripted writes,
  * where timestamp comparison alone can't tell which one came first.
  *
@@ -38,7 +38,7 @@ export function reconstructTableAsOf(
   const events = db
     .prepare(
       `SELECT row_id, column_name, new_value, op, id, tx_id
-       FROM __stratum_history
+       FROM __tidemark_history
        WHERE table_name = ? AND tx_id <= ?
        ORDER BY row_id ASC, tx_id ASC, id ASC`,
     )

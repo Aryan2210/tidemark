@@ -20,7 +20,7 @@ export function materializeAsOf(db: Database.Database, table: string, cutoffTxId
   }[];
   if (cols.length === 0) throw new UnknownTableError(table);
 
-  const tempName = `__stratum_asof_${Date.now()}_${tempCounter++}`;
+  const tempName = `__tidemark_asof_${Date.now()}_${tempCounter++}`;
   const colDefs = cols.map((c) => `${quoteIdent(c.name)} ${c.type || "BLOB"}`).join(", ");
   db.exec(`CREATE TEMP TABLE ${quoteIdent(tempName)} (${colDefs})`);
 
@@ -97,7 +97,7 @@ export interface RollbackPlan {
   deletes: { rowId: number; before: Row }[];
 }
 
-const ROWID_ALIAS = "__stratum_rowid";
+const ROWID_ALIAS = "__tidemark_rowid";
 
 export function planRollback(db: Database.Database, table: string, cutoffTxId: number): RollbackPlan {
   const target = reconstructTableAsOfMap(db, table, cutoffTxId);

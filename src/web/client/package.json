@@ -1,5 +1,5 @@
 {
-  "name": "@stratum-db/web-client",
+  "name": "@tidemark-db/web-client",
   "private": true,
   "version": "0.1.0",
   "type": "module",

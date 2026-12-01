@@ -29,9 +29,9 @@ function loadPkgMeta(): PkgMeta {
     const pkgJsonPath = path.resolve(__dirname, "../../package.json");
     return JSON.parse(fs.readFileSync(pkgJsonPath, "utf8")) as PkgMeta;
   } catch {
-    const injected = (globalThis as { __STRATUM_PKG_META__?: PkgMeta }).__STRATUM_PKG_META__;
+    const injected = (globalThis as { __TIDEMARK_PKG_META__?: PkgMeta }).__TIDEMARK_PKG_META__;
     if (injected) return injected;
-    throw new Error("Couldn't locate package.json to read Stratum's version/description.");
+    throw new Error("Couldn't locate package.json to read Tidemark's version/description.");
   }
 }
 
@@ -40,24 +40,24 @@ const pkg = loadPkgMeta();
 const program = new Command();
 
 program
-  .name("stratum")
+  .name("tidemark")
   .description(pkg.description)
-  .version(pkg.version, "-v, --version", "print the Stratum version number")
+  .version(pkg.version, "-v, --version", "print the Tidemark version number")
   .addHelpText(
     "after",
     `
 Examples:
-  $ stratum init mydb
-  $ stratum shell mydb
-  $ stratum query mydb "SELECT * FROM users AS OF '3 days ago'"
-  $ stratum serve mydb --port 4321
-  $ stratum snapshot mydb --tag=pre-migration
-  $ stratum rollback mydb --to=pre-migration
-  $ stratum diff mydb --table=users --from='2026-01-01' --to=NOW
-  $ stratum blame mydb users --where "id=42"
-  $ stratum export mydb --table=users --as-of='yesterday' --format=csv
+  $ tidemark init mydb
+  $ tidemark shell mydb
+  $ tidemark query mydb "SELECT * FROM users AS OF '3 days ago'"
+  $ tidemark serve mydb --port 4321
+  $ tidemark snapshot mydb --tag=pre-migration
+  $ tidemark rollback mydb --to=pre-migration
+  $ tidemark diff mydb --table=users --from='2026-01-01' --to=NOW
+  $ tidemark blame mydb users --where "id=42"
+  $ tidemark export mydb --table=users --as-of='yesterday' --format=csv
 
-Learn more: https://github.com/prakriti31/stratum`,
+Learn more: https://github.com/Aryan2210/tidemark`,
   );
 
 registerInit(program);

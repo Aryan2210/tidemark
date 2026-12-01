@@ -12,7 +12,7 @@ import {
 } from "./sqlshape.js";
 import type { ChangeOp, QueryResult, Row, SqlValue } from "./types.js";
 
-const ROWID_ALIAS = "__stratum_rowid";
+const ROWID_ALIAS = "__tidemark_rowid";
 
 function guardWritable(db: Database.Database, table: string): void {
   if (isReservedTable(table)) throw new ReservedTableError(table);
@@ -21,7 +21,7 @@ function guardWritable(db: Database.Database, table: string): void {
 
 /**
  * The write-interception layer. Every INSERT/UPDATE/DELETE against a user table must go
- * through here — see the core invariant in CLAUDE.md. Reads (plain SELECT) don't need
+ * through here — see "Core invariant" in CONTRIBUTING.md. Reads (plain SELECT) don't need
  * interception and can go straight to better-sqlite3.
  */
 export class VersionedStore {
@@ -29,7 +29,7 @@ export class VersionedStore {
 
   constructor(private readonly db: Database.Database) {
     this.insertHistoryStmt = db.prepare(
-      `INSERT INTO __stratum_history
+      `INSERT INTO __tidemark_history
          (tx_id, table_name, row_id, column_name, old_value, new_value, op, changed_by, changed_at)
        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     );
@@ -37,7 +37,7 @@ export class VersionedStore {
 
   private createTx(changedAt: string, actor: string, label: string | null = null): number {
     const info = this.db
-      .prepare(`INSERT INTO __stratum_tx (changed_at, changed_by, label) VALUES (?, ?, ?)`)
+      .prepare(`INSERT INTO __tidemark_tx (changed_at, changed_by, label) VALUES (?, ?, ?)`)
       .run(changedAt, actor, label);
     return Number(info.lastInsertRowid);
   }

@@ -1,12 +1,12 @@
 /** Base class for errors meant to be shown to the user verbatim (CLI/REPL/web UI), not stack traces. */
-export class StratumError extends Error {
+export class TidemarkError extends Error {
   constructor(message: string) {
     super(message);
-    this.name = "StratumError";
+    this.name = "TidemarkError";
   }
 }
 
-export class TimeResolutionError extends StratumError {
+export class TimeResolutionError extends TidemarkError {
   constructor(expr: string, detail?: string) {
     super(
       `Couldn't resolve "${expr}" to a point in time.` +
@@ -17,21 +17,21 @@ export class TimeResolutionError extends StratumError {
   }
 }
 
-export class QuerySyntaxError extends StratumError {
+export class QuerySyntaxError extends TidemarkError {
   constructor(message: string) {
     super(message);
     this.name = "QuerySyntaxError";
   }
 }
 
-export class ReservedTableError extends StratumError {
+export class ReservedTableError extends TidemarkError {
   constructor(table: string) {
-    super(`"${table}" is a reserved Stratum internal table and can't be read or written directly.`);
+    super(`"${table}" is a reserved Tidemark internal table and can't be read or written directly.`);
     this.name = "ReservedTableError";
   }
 }
 
-export class UnknownTableError extends StratumError {
+export class UnknownTableError extends TidemarkError {
   constructor(table: string) {
     super(`No table named "${table}" in this database.`);
     this.name = "UnknownTableError";

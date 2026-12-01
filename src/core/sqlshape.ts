@@ -99,7 +99,7 @@ export function extractDeleteShape(sql: string): DeleteShape {
   return { table: stripQuotes(m[1]), whereClause: m[2] ? m[2].trim() : null };
 }
 
-/** Table name Stratum's own verbs (AS OF, DIFF, HISTORY, BLAME, SNAPSHOT, ROLLBACK) act on. */
+/** Table name Tidemark's own verbs (AS OF, DIFF, HISTORY, BLAME, SNAPSHOT, ROLLBACK) act on. */
 export function extractLeadingTable(rest: string): { table: string; remainder: string } {
   const m = new RegExp(`^\\s*(${IDENT})([\\s\\S]*)$`).exec(rest);
   if (!m?.[1]) throw new QuerySyntaxError(`Expected a table name here: "${rest.trim()}"`);

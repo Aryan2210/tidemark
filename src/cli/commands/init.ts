@@ -1,15 +1,15 @@
 import chalk from "chalk";
 import type { Command } from "commander";
 import fs from "node:fs";
-import { StratumDatabase } from "../../core/index.js";
+import { TidemarkDatabase } from "../../core/index.js";
 import { resolveDbPath } from "../../core/db.js";
 import { formatError } from "../format.js";
 
 export function registerInit(program: Command): void {
   program
     .command("init <name>")
-    .description("Create a new Stratum database (<name>.strat)")
-    .addHelpText("after", `\nExample:\n  $ stratum init mydb\n  Created mydb.strat`)
+    .description("Create a new Tidemark database (<name>.tide)")
+    .addHelpText("after", `\nExample:\n  $ tidemark init mydb\n  Created mydb.tide`)
     .action((name: string) => {
       const filePath = resolveDbPath(name);
       if (fs.existsSync(filePath)) {
@@ -18,7 +18,7 @@ export function registerInit(program: Command): void {
         return;
       }
       try {
-        const db = new StratumDatabase(filePath);
+        const db = new TidemarkDatabase(filePath);
         db.close();
         console.log(chalk.green(`Created ${filePath}`));
       } catch (err) {

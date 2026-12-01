@@ -1,9 +1,9 @@
 import { describe, expect, it, afterEach, beforeEach } from "vitest";
 import { openTempDb } from "./helpers.js";
-import type { StratumDatabase } from "../../src/core/index.js";
+import type { TidemarkDatabase } from "../../src/core/index.js";
 
 describe("HISTORY / BLAME / SNAPSHOT", () => {
-  let db: StratumDatabase;
+  let db: TidemarkDatabase;
   let cleanup: () => void;
 
   beforeEach(() => {
@@ -46,18 +46,18 @@ describe("HISTORY / BLAME / SNAPSHOT", () => {
   });
 
   it("BLAME picks the true latest write even when two writes share a millisecond timestamp", () => {
-    // Simulates a timestamp collision directly against __stratum_history, since real writes
+    // Simulates a timestamp collision directly against __tidemark_history, since real writes
     // in this environment are fast enough that two UPDATEs can land in the same millisecond.
     db.raw
       .prepare(
-        `INSERT INTO __stratum_tx (changed_at, changed_by, label) VALUES ('2026-01-01T00:00:00.000Z', 'tester', NULL)`,
+        `INSERT INTO __tidemark_tx (changed_at, changed_by, label) VALUES ('2026-01-01T00:00:00.000Z', 'tester', NULL)`,
       )
       .run();
-    const maxTx = db.raw.prepare(`SELECT MAX(tx_id) AS id FROM __stratum_tx`).get() as { id: number };
+    const maxTx = db.raw.prepare(`SELECT MAX(tx_id) AS id FROM __tidemark_tx`).get() as { id: number };
     const collidedTxId = maxTx.id;
     db.raw
       .prepare(
-        `INSERT INTO __stratum_history (tx_id, table_name, row_id, column_name, old_value, new_value, op, changed_by, changed_at)
+        `INSERT INTO __tidemark_history (tx_id, table_name, row_id, column_name, old_value, new_value, op, changed_by, changed_at)
          VALUES (?, 'users', 1, 'age', '{"t":"n","v":99}', '{"t":"n","v":123}', 'UPDATE', 'racer', '2026-01-01T00:00:00.000Z')`,
       )
       .run(collidedTxId);
@@ -69,7 +69,7 @@ describe("HISTORY / BLAME / SNAPSHOT", () => {
 
   it("SNAPSHOT creates a uniquely-tagged point in time; duplicate tags are rejected", () => {
     db.query("SNAPSHOT users AS 'checkpoint-1'");
-    const snap = db.raw.prepare(`SELECT tag FROM __stratum_snapshots WHERE tag = 'checkpoint-1'`).get();
+    const snap = db.raw.prepare(`SELECT tag FROM __tidemark_snapshots WHERE tag = 'checkpoint-1'`).get();
     expect(snap).toBeTruthy();
     expect(() => db.query("SNAPSHOT users AS 'checkpoint-1'")).toThrow(/already exists/i);
   });

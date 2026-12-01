@@ -1,9 +1,9 @@
 import { describe, expect, it, afterEach, beforeEach } from "vitest";
 import { openTempDb } from "./helpers.js";
-import type { StratumDatabase } from "../../src/core/index.js";
+import type { TidemarkDatabase } from "../../src/core/index.js";
 
 describe("QueryEngine grammar dispatch", () => {
-  let db: StratumDatabase;
+  let db: TidemarkDatabase;
   let cleanup: () => void;
 
   beforeEach(() => {
@@ -27,7 +27,7 @@ describe("QueryEngine grammar dispatch", () => {
   });
 
   it("blocks CREATE TABLE on a reserved name", () => {
-    expect(() => db.query("CREATE TABLE __stratum_fake (x INTEGER)")).toThrow(/reserved/i);
+    expect(() => db.query("CREATE TABLE __tidemark_fake (x INTEGER)")).toThrow(/reserved/i);
   });
 
   it("rejects an unrecognized statement with a clear error", () => {

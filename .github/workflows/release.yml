@@ -1,6 +1,6 @@
 name: Release
 
-# Builds standalone `stratum` binaries for each supported platform and attaches them to
+# Builds standalone `tidemark` binaries for each supported platform and attaches them to
 # a GitHub release, using the same scripts/build-binary.mjs verified locally in development.
 # Triggered by pushing a version tag: git tag v0.1.0 && git push origin v0.1.0
 
@@ -38,8 +38,8 @@ jobs:
 
       - uses: actions/upload-artifact@v4
         with:
-          name: stratum-${{ matrix.asset-platform }}
-          path: release/stratum-${{ matrix.asset-platform }}.tar.gz
+          name: tidemark-${{ matrix.asset-platform }}
+          path: release/tidemark-${{ matrix.asset-platform }}.tar.gz
 
   release:
     needs: build

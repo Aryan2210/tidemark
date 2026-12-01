@@ -1,13 +1,13 @@
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { StratumDatabase } from "../../src/core/index.js";
+import { TidemarkDatabase } from "../../src/core/index.js";
 
-/** Opens a fresh Stratum database in a temp dir; caller should call cleanup() in afterEach. */
-export function openTempDb(): { db: StratumDatabase; cleanup: () => void } {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "stratum-test-"));
-  const filePath = path.join(dir, "test.strat");
-  const db = new StratumDatabase(filePath);
+/** Opens a fresh Tidemark database in a temp dir; caller should call cleanup() in afterEach. */
+export function openTempDb(): { db: TidemarkDatabase; cleanup: () => void } {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "tidemark-test-"));
+  const filePath = path.join(dir, "test.tide");
+  const db = new TidemarkDatabase(filePath);
   return {
     db,
     cleanup: () => {

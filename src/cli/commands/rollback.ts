@@ -2,7 +2,7 @@ import type { Command } from "commander";
 import fs from "node:fs";
 import chalk from "chalk";
 import {
-  StratumDatabase,
+  TidemarkDatabase,
   applyRollback,
   listUserTables,
   planRollback,
@@ -28,17 +28,17 @@ A rollback is applied as new writes, not a history rewrite — the reverted stat
 mistake you're undoing) both remain visible in HISTORY/BLAME afterward.
 
 Examples:
-  $ stratum rollback mydb --to=pre-migration
-  $ stratum rollback mydb --table=users --to='3 days ago'`,
+  $ tidemark rollback mydb --to=pre-migration
+  $ tidemark rollback mydb --table=users --to='3 days ago'`,
     )
     .action((dbName: string, opts: { to: string; table?: string }) => {
       const filePath = resolveDbPath(dbName);
       if (!fs.existsSync(filePath)) {
-        console.error(chalk.red(`Error: ${filePath} doesn't exist. Run "stratum init ${dbName}" first.`));
+        console.error(chalk.red(`Error: ${filePath} doesn't exist. Run "tidemark init ${dbName}" first.`));
         process.exitCode = 1;
         return;
       }
-      const db = new StratumDatabase(filePath);
+      const db = new TidemarkDatabase(filePath);
       try {
         const cutoffTxId = resolveTimeExpression(db.raw, opts.to).cutoffTxId;
         const tables = opts.table ? [opts.table] : listUserTables(db.raw);

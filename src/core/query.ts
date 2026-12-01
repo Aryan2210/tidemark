@@ -25,7 +25,7 @@ const QUOTED_OR_WORD = `(?:'[^']*'|"[^"]*"|\\S+)`;
 const AS_OF_RE = new RegExp(`\\bFROM\\s+([A-Za-z_][A-Za-z0-9_]*)\\s+AS\\s+OF\\s+(${QUOTED_OR_WORD})`, "i");
 
 /**
- * Parses and executes one statement: an ordinary SQL statement, or one of Stratum's
+ * Parses and executes one statement: an ordinary SQL statement, or one of Tidemark's
  * time-travel verbs (AS OF / DIFF / HISTORY / BLAME / SNAPSHOT / ROLLBACK). This is the one
  * place those verbs are recognized — everything downstream (CLI, REPL, web API) calls
  * through here so the grammar behaves identically everywhere.
@@ -83,7 +83,7 @@ export class QueryEngine {
         throw new QuerySyntaxError(
           `Unrecognized statement: "${sql.length > 60 ? sql.slice(0, 60) + "…" : sql}". ` +
             `Expected ordinary SQL (SELECT/INSERT/UPDATE/DELETE/CREATE/DROP/ALTER/PRAGMA) or one of ` +
-            `Stratum's verbs (AS OF / DIFF / HISTORY / BLAME / SNAPSHOT / ROLLBACK).`,
+            `Tidemark's verbs (AS OF / DIFF / HISTORY / BLAME / SNAPSHOT / ROLLBACK).`,
         );
     }
   }

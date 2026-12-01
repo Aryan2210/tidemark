@@ -1,10 +1,10 @@
-# Stratum
+# Tidemark
 
 **A single-file database that remembers everything, automatically.**
 
-![Dragging the Time Machine slider through a database's history in the Stratum web UI, live-updating the data grid and pausing on a named snapshot tag](docs/assets/demo-time-machine.gif)
+![Dragging the Time Machine slider through a database's history in the Tidemark web UI, live-updating the data grid and pausing on a named snapshot tag](docs/assets/demo-time-machine.gif)
 
-*The Time Machine: drag through your database's full history, live. This is `stratum serve`, not a mockup — see the [60-second quickstart](#60-second-quickstart) to run it yourself.*
+*The Time Machine: drag through your database's full history, live. This is `tidemark serve`, not a mockup — see the [60-second quickstart](#60-second-quickstart) to run it yourself.*
 
 ## The problem
 
@@ -17,7 +17,7 @@ The result: teams either ship without a real audit trail and find out the hard w
 ## Features
 
 - **Automatic versioning, zero config.** Every `INSERT`/`UPDATE`/`DELETE` is captured. Nothing is destructively overwritten unless you explicitly compact or purge history.
-- **One file, no server.** A Stratum database is a single `.strat` file, same story as SQLite/DuckDB. `stratum serve` runs a local web UI when you want one, but it's never required.
+- **One file, no server.** A Tidemark database is a single `.tide` file, same story as SQLite/DuckDB. `tidemark serve` runs a local web UI when you want one, but it's never required.
 - **Time travel with SQL you already know.** `SELECT * FROM users AS OF 'yesterday'` — exact timestamps, relative phrases, snapshot tags, or version ids all work after `AS OF`.
 - **`DIFF`, `HISTORY`, `BLAME`, `SNAPSHOT`, `ROLLBACK`** as first-class query verbs, not a separate audit table you maintain by hand.
 - **A CLI and a local web UI**, including a Time Machine scrubber that drags through your database's full history live.
@@ -27,7 +27,7 @@ The result: teams either ship without a real audit trail and find out the hard w
 
 Real capability differences as of this writing. Partial support is marked with a caveat, not a false checkmark — verify against each project's current docs before relying on this table for a decision.
 
-| Capability | Stratum | Postgres | DuckDB | MongoDB | Dolt |
+| Capability | Tidemark | Postgres | DuckDB | MongoDB | Dolt |
 |---|---|---|---|---|---|
 | Zero-config automatic versioning | ✅ every write | ❌ requires triggers/extensions (e.g. `temporal_tables`) | ❌ none by default | ❌ none | ✅ every commit |
 | Time-travel query (`AS OF`) | ✅ built-in verb | ⚠️ SQL:2011 temporal tables exist but need explicit `PERIOD`/history-table setup and are unevenly supported across versions | ⚠️ not in plain DuckDB — [DuckLake](https://ducklake.select), a separate extension/storage format you explicitly attach to (`ATTACH 'ducklake:...'`), adds `AT (VERSION => n)` / `AT (TIMESTAMP => ...)` | ❌ none | ✅ `AS OF` |
@@ -38,75 +38,75 @@ Real capability differences as of this writing. Partial support is marked with a
 | Analytical (OLAP) query performance | Basic — inherits SQLite's row store | Good for OLTP, not analytics-optimized | Excellent — columnar, built for this | N/A (document workloads) | Basic |
 | Designed scale | Single-node, embedded, local-first | Scales to large multi-node clusters | Single-node, large local/in-process analytics | Distributed, horizontal scale | Single-node / small server |
 
-Stratum is not trying to win on any row where "single-node embedded tool" isn't the right category — it's trying to be the thing you reach for instead of hand-rolling an audit table on top of Postgres, or instead of standing up Debezium + Kafka for a change log you don't need at that scale.
+Tidemark is not trying to win on any row where "single-node embedded tool" isn't the right category — it's trying to be the thing you reach for instead of hand-rolling an audit table on top of Postgres, or instead of standing up Debezium + Kafka for a change log you don't need at that scale.
 
 ## Install
 
 ```bash
 # npm (recommended — requires Node.js >= 18)
-npm install -g stratum-db
+npm install -g tidemark-db
 
 # or run without installing
-npx stratum-db init mydb
+npx tidemark-db init mydb
 
 # curl install script (downloads a prebuilt binary, or falls back to npm)
-curl -fsSL https://raw.githubusercontent.com/prakriti31/stratum/main/scripts/install.sh | sh
+curl -fsSL https://raw.githubusercontent.com/Aryan2210/tidemark/main/scripts/install.sh | sh
 ```
 
-> No tagged release exists yet (see [.github/workflows/release.yml](.github/workflows/release.yml)), so the curl script currently falls through to its `npm install -g stratum-db` fallback path — that part is real and tested. Once a `v*.*.*` tag is pushed, CI builds and attaches the prebuilt binaries and the script picks them up automatically. See [STATUS.md](STATUS.md) for the exact state.
+> No tagged release exists yet (see [.github/workflows/release.yml](.github/workflows/release.yml)), so the curl script currently falls through to its `npm install -g tidemark-db` fallback path — that part is real and tested. Once a `v*.*.*` tag is pushed, CI builds and attaches the prebuilt binaries and the script picks them up automatically. See [STATUS.md](STATUS.md) for the exact state.
 
 ## 60-second quickstart
 
 ```bash
 # create a new database
-stratum init mydb
-# -> created mydb.strat
+tidemark init mydb
+# -> created mydb.tide
 
 # open a REPL against it
-stratum shell mydb
+tidemark shell mydb
 ```
 
 ```sql
-stratum> CREATE TABLE users (id INTEGER PRIMARY KEY, name TEXT, age INTEGER);
-stratum> INSERT INTO users (id, name, age) VALUES (1, 'Ada', 30);
-stratum> UPDATE users SET age = 31 WHERE id = 1;
-stratum> SNAPSHOT users AS 'after-birthday';
-stratum> UPDATE users SET age = 99 WHERE id = 1;   -- oops, fat-fingered
+tidemark> CREATE TABLE users (id INTEGER PRIMARY KEY, name TEXT, age INTEGER);
+tidemark> INSERT INTO users (id, name, age) VALUES (1, 'Ada', 30);
+tidemark> UPDATE users SET age = 31 WHERE id = 1;
+tidemark> SNAPSHOT users AS 'after-birthday';
+tidemark> UPDATE users SET age = 99 WHERE id = 1;   -- oops, fat-fingered
 
-stratum> SELECT * FROM users AS OF 'after-birthday';
+tidemark> SELECT * FROM users AS OF 'after-birthday';
 -- shows age = 31, the mistaken 99 never happened as far as this query is concerned
 
-stratum> BLAME users WHERE id = 1;
+tidemark> BLAME users WHERE id = 1;
 -- shows every change to row id=1: old value, new value, who, when
 
-stratum> ROLLBACK users TO 'after-birthday';
+tidemark> ROLLBACK users TO 'after-birthday';
 -- the live table now matches that snapshot; the bad write is undone, not deleted from history
 ```
 
 Or skip the REPL entirely:
 
 ```bash
-stratum query mydb "SELECT * FROM users AS OF '3 days ago'"
-stratum serve mydb --port 4321   # local web UI with the Time Machine view
+tidemark query mydb "SELECT * FROM users AS OF '3 days ago'"
+tidemark serve mydb --port 4321   # local web UI with the Time Machine view
 ```
 
 ## CLI reference
 
 ```
-stratum init <name>                          Create a new database (<name>.strat)
-stratum shell <db>                           Open an interactive REPL
-stratum query <db> "<query>"                 Run a single query and print the result
-stratum serve <db> [--port <n>]              Start the local web UI (default port 4321)
-stratum snapshot <db> --tag=<name>           Tag the current point in time
-stratum rollback <db> --to=<time>            Revert a database (or table) to a point in time
-stratum diff <db> --table=<t> --from=<t1> --to=<t2>   Row-level diff between two points in time
-stratum blame <db> <table> --where "<expr>"  Change history (who/when) for matching rows
-stratum export <db> --table=<t> [--as-of=<t>] --format=<csv|json|sql>   Export table data
+tidemark init <name>                          Create a new database (<name>.tide)
+tidemark shell <db>                           Open an interactive REPL
+tidemark query <db> "<query>"                 Run a single query and print the result
+tidemark serve <db> [--port <n>]              Start the local web UI (default port 4321)
+tidemark snapshot <db> --tag=<name>           Tag the current point in time
+tidemark rollback <db> --to=<time>            Revert a database (or table) to a point in time
+tidemark diff <db> --table=<t> --from=<t1> --to=<t2>   Row-level diff between two points in time
+tidemark blame <db> <table> --where "<expr>"  Change history (who/when) for matching rows
+tidemark export <db> --table=<t> [--as-of=<t>] --format=<csv|json|sql>   Export table data
 ```
 
-Run `stratum <command> --help` for full flag documentation on any subcommand.
+Run `tidemark <command> --help` for full flag documentation on any subcommand.
 
-> **`stratum serve` has no authentication.** It binds to `127.0.0.1` only (not reachable from other machines by default), but anyone with access to that port on your machine has full read/write/rollback access to the database — it's a local admin console, the same trust model as running `sqlite3` from a terminal, not a hardened multi-user service. Don't port-forward it onto a shared or public network.
+> **`tidemark serve` has no authentication.** It binds to `127.0.0.1` only (not reachable from other machines by default), but anyone with access to that port on your machine has full read/write/rollback access to the database — it's a local admin console, the same trust model as running `sqlite3` from a terminal, not a hardened multi-user service. Don't port-forward it onto a shared or public network.
 
 Query grammar — ordinary SQL, plus time-travel verbs, inside `shell`/`query`:
 
@@ -125,7 +125,7 @@ SNAPSHOT users AS 'pre-migration';                              -- name a point 
 ROLLBACK users TO 'pre-migration';                                -- undo to that point
 ```
 
-Run `stratum <command> --help` for full flag documentation on any subcommand.
+Run `tidemark <command> --help` for full flag documentation on any subcommand.
 
 ## Architecture
 
@@ -136,7 +136,7 @@ flowchart TB
         UI["Web UI (React + Vite)\ntable browser, SQL editor, Time Machine"]
     end
 
-    subgraph Server["stratum serve (express)"]
+    subgraph Server["tidemark serve (express)"]
         API["REST API"]
     end
 
@@ -146,10 +146,10 @@ flowchart TB
         Store["VersionedStore\nwrite-interception layer"]
     end
 
-    subgraph Disk["one .strat file"]
+    subgraph Disk["one .tide file"]
         UserTables["user tables"]
-        History["__stratum_history"]
-        Snapshots["__stratum_snapshots"]
+        History["__tidemark_history"]
+        Snapshots["__tidemark_snapshots"]
     end
 
     CLI --> Grammar
@@ -167,7 +167,7 @@ flowchart TB
     style Disk fill:#16213e,color:#fff
 ```
 
-better-sqlite3 provides storage, transactions, and the SQL engine itself — Stratum does not implement its own WAL or B-tree. The versioning layer is a thin interception point: every write goes through `VersionedStore`, which performs the underlying SQLite write and appends the corresponding history row(s) in the same transaction. That one `__stratum_history` table is what powers `AS OF`, `DIFF`, `HISTORY`, and `BLAME` — there's no separate audit subsystem to keep in sync.
+better-sqlite3 provides storage, transactions, and the SQL engine itself — Tidemark does not implement its own WAL or B-tree. The versioning layer is a thin interception point: every write goes through `VersionedStore`, which performs the underlying SQLite write and appends the corresponding history row(s) in the same transaction. That one `__tidemark_history` table is what powers `AS OF`, `DIFF`, `HISTORY`, and `BLAME` — there's no separate audit subsystem to keep in sync.
 
 ## Roadmap
 
@@ -188,11 +188,11 @@ See [STATUS.md](STATUS.md) for the live, phase-by-phase build state.
 - **SaaS products** that want an "activity history" or "undo" feature for their own end users without building the versioning layer themselves.
 - **ML/data teams** who need point-in-time-correct data for reproducible training sets.
 
-These are segments Stratum is being built for, not confirmed customers — feedback from people in these positions is exactly what shapes the roadmap above.
+These are segments Tidemark is being built for, not confirmed customers — feedback from people in these positions is exactly what shapes the roadmap above.
 
 ## Recipes
 
-Short, runnable walkthroughs of the everyday problems Stratum is for:
+Short, runnable walkthroughs of the everyday problems Tidemark is for:
 
 - [Undo a bad migration](docs/recipes/undo-a-bad-migration.md) — a migration overshoots its `WHERE` clause; `DIFF` shows the blast radius, `ROLLBACK` fixes it without erasing what happened.
 - [Answer an auditor's question](docs/recipes/answer-an-auditors-question.md) — "who changed this record, and when?" as one `BLAME` command, not a backup-restore project.
@@ -200,13 +200,13 @@ Short, runnable walkthroughs of the everyday problems Stratum is for:
 
 ## Non-goals
 
-Stratum is an embedded, single-node tool in the SQLite/DuckDB category. It is **not** a distributed database, not built for multi-terabyte scale, and not trying to replace Postgres for high-throughput OLTP. See [CLAUDE.md](CLAUDE.md) for the full list of non-goals and design constraints.
+Tidemark is an embedded, single-node tool in the SQLite/DuckDB category. It is **not** a distributed database, not built for multi-terabyte scale, and not trying to replace Postgres for high-throughput OLTP. See [CONTRIBUTING.md](CONTRIBUTING.md) for the full list of non-goals and design constraints.
 
 ## Contributing
 
 Issues and PRs are welcome. Before sending a PR:
 
-1. Read [CLAUDE.md](CLAUDE.md) — in particular, the core invariant that **all writes to user tables must go through the versioning layer** (`src/core`). A raw `INSERT`/`UPDATE`/`DELETE` against a user table anywhere else is a correctness bug, not a style nit.
+1. Read [CONTRIBUTING.md](CONTRIBUTING.md) — in particular, the core invariant that **all writes to user tables must go through the versioning layer** (`src/core`). A raw `INSERT`/`UPDATE`/`DELETE` against a user table anywhere else is a correctness bug, not a style nit.
 2. `npm install && npm test` should pass.
 3. `npm run lint && npm run typecheck` should be clean.
 4. Keep PRs scoped — one behavior change per PR is easier to review than a bundle.

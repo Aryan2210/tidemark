@@ -1,6 +1,6 @@
 import chalk from "chalk";
 import Table from "cli-table3";
-import { StratumError } from "../core/errors.js";
+import { TidemarkError } from "../core/errors.js";
 import type { QueryResult, SqlValue } from "../core/types.js";
 
 export function formatCell(value: SqlValue): string {
@@ -25,7 +25,7 @@ export function formatResult(result: QueryResult): string {
 }
 
 export function formatError(err: unknown): string {
-  if (err instanceof StratumError) return chalk.red(`Error: ${err.message}`);
+  if (err instanceof TidemarkError) return chalk.red(`Error: ${err.message}`);
   if (err instanceof Error) return chalk.red(`Error: ${err.message}`);
   return chalk.red(`Error: ${String(err)}`);
 }

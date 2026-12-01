@@ -1,6 +1,6 @@
 import { Router, type Request, type Response, type NextFunction } from "express";
 import {
-  StratumError,
+  TidemarkError,
   applyRollback,
   createSnapshot,
   diffTable,
@@ -15,19 +15,19 @@ import {
   resolveRowIdsFromWhere,
   resolveTimeExpression,
 } from "../../core/index.js";
-import type { StratumDatabase } from "../../core/index.js";
+import type { TidemarkDatabase } from "../../core/index.js";
 import { isTransferFormat, parseCsv, parseJsonRows, toCsv, toJson, toSqlInserts } from "../../core/transfer.js";
 import type { Row } from "../../core/types.js";
 
 type Handler = (req: Request, res: Response) => void;
 
-/** Wraps a handler so StratumError becomes a clean 4xx JSON body instead of an unhandled throw. */
+/** Wraps a handler so TidemarkError becomes a clean 4xx JSON body instead of an unhandled throw. */
 function safe(handler: Handler) {
   return (req: Request, res: Response, next: NextFunction) => {
     try {
       handler(req, res);
     } catch (err) {
-      if (err instanceof StratumError) {
+      if (err instanceof TidemarkError) {
         res.status(400).json({ error: err.message });
       } else {
         next(err);
@@ -50,7 +50,7 @@ interface ForeignKeyInfo {
   to: string;
 }
 
-function getColumns(db: StratumDatabase, table: string): ColumnInfo[] {
+function getColumns(db: TidemarkDatabase, table: string): ColumnInfo[] {
   const rows = db.raw.prepare(`PRAGMA table_info("${table}")`).all() as {
     name: string;
     type: string;
@@ -67,7 +67,7 @@ function getColumns(db: StratumDatabase, table: string): ColumnInfo[] {
   }));
 }
 
-function getForeignKeys(db: StratumDatabase, table: string): ForeignKeyInfo[] {
+function getForeignKeys(db: TidemarkDatabase, table: string): ForeignKeyInfo[] {
   const rows = db.raw.prepare(`PRAGMA foreign_key_list("${table}")`).all() as {
     from: string;
     table: string;
@@ -87,7 +87,7 @@ function toJsonRow(row: Row): Record<string, unknown> {
   return out;
 }
 
-export function buildApiRouter(db: StratumDatabase): Router {
+export function buildApiRouter(db: TidemarkDatabase): Router {
   const router = Router();
 
   router.get("/health", (_req, res) => {
@@ -249,7 +249,7 @@ export function buildApiRouter(db: StratumDatabase): Router {
     "/timeline",
     safe((_req, res) => {
       const tx = db.raw
-        .prepare(`SELECT tx_id, changed_at, changed_by, label FROM __stratum_tx ORDER BY tx_id ASC`)
+        .prepare(`SELECT tx_id, changed_at, changed_by, label FROM __tidemark_tx ORDER BY tx_id ASC`)
         .all();
       const snapshots = listSnapshots(db.raw);
       res.json({ tx, snapshots });

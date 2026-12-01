@@ -1,7 +1,7 @@
 import type { SqlValue } from "./types.js";
 
 /**
- * __stratum_history.old_value/new_value are stored as TEXT so one column can hold any
+ * __tidemark_history.old_value/new_value are stored as TEXT so one column can hold any
  * SQLite type. We encode with a small type tag so decoding round-trips exactly —
  * otherwise `5` (number) and `"5"` (string) would be indistinguishable on the way back.
  */

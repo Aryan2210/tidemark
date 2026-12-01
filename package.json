@@ -1,5 +1,5 @@
 {
-  "name": "stratum-db",
+  "name": "tidemark-db",
   "version": "0.1.0",
   "description": "A single-file embedded database with automatic, zero-config version history. SQLite's ergonomics, git's memory.",
   "keywords": [
@@ -12,14 +12,14 @@
     "cli"
   ],
   "license": "MIT",
-  "author": "Stratum contributors",
-  "homepage": "https://github.com/prakriti31/stratum#readme",
+  "author": "Aryan Nandu",
+  "homepage": "https://github.com/Aryan2210/tidemark#readme",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/prakriti31/stratum.git"
+    "url": "git+https://github.com/Aryan2210/tidemark.git"
   },
   "bugs": {
-    "url": "https://github.com/prakriti31/stratum/issues"
+    "url": "https://github.com/Aryan2210/tidemark/issues"
   },
   "type": "module",
   "main": "./dist/index.js",
@@ -31,15 +31,14 @@
     }
   },
   "bin": {
-    "stratum": "./bin/stratum.js"
+    "tidemark": "./bin/tidemark.js"
   },
   "files": [
     "dist",
     "bin",
     "src/web/client/dist",
     "README.md",
-    "LICENSE",
-    "CLAUDE.md"
+    "LICENSE"
   ],
   "engines": {
     "node": ">=18.0.0"

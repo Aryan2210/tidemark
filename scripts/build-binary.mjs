@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Builds a standalone `stratum` executable (+ two sidecar files it needs alongside it —
+// Builds a standalone `tidemark` executable (+ two sidecar files it needs alongside it —
 // see below) using esbuild + @yao-pkg/pkg. Usage:
 //   node scripts/build-binary.mjs [pkg-target]     e.g. node22-macos-arm64 (default: current platform)
 //
@@ -7,10 +7,10 @@
 // .node binary can't be embedded in a V8 snapshot/pkg bundle — it has to exist as a real
 // file on disk for the OS to dlopen it. So the release directory this script produces has
 // three things, not one:
-//   stratum                    the executable (pure JS, bundled+packaged)
+//   tidemark                    the executable (pure JS, bundled+packaged)
 //   better_sqlite3.node        the native addon, loaded via better-sqlite3's documented
 //                              `nativeBinding` constructor option (see src/core/db.ts)
-//   web-client/                the built web UI's static files, for `stratum serve`
+//   web-client/                the built web UI's static files, for `tidemark serve`
 //                              (see CLIENT_DIST in src/web/server/server.ts)
 // All three must ship together, in the same directory, for the binary to work. That's what
 // the curl install script (scripts/install.sh) and the release tarball both expect.
@@ -68,7 +68,7 @@ async function main() {
     format: "esm",
     outfile: bundlePath,
     banner: {
-      js: `globalThis.__STRATUM_PKG_META__ = ${JSON.stringify({ version, description })};`,
+      js: `globalThis.__TIDEMARK_PKG_META__ = ${JSON.stringify({ version, description })};`,
     },
     // better-sqlite3's JS wrapper is bundled in (not external) so the executable can run
     // with no node_modules present; only its compiled .node file is shipped separately —
@@ -76,7 +76,7 @@ async function main() {
   });
 
   console.log("3/5 packaging with pkg");
-  const outBinary = path.join(RELEASE_DIR, "stratum");
+  const outBinary = path.join(RELEASE_DIR, "tidemark");
   execFileSync("npx", ["pkg", bundlePath, "-t", target, "-o", outBinary], { cwd: ROOT, stdio: "inherit" });
   fs.rmSync(bundlePath, { force: true });
 
@@ -89,14 +89,14 @@ async function main() {
 
   console.log("5/5 packing release tarball");
   // install.sh downloads and extracts this exact layout into one directory on the user's
-  // PATH — stratum, better_sqlite3.node, and web-client/ have to land as siblings for the
+  // PATH — tidemark, better_sqlite3.node, and web-client/ have to land as siblings for the
   // sidecar path lookups in src/core/db.ts and src/web/server/server.ts to find them.
   const platformArch = target.replace(/^node\d+-/, "");
-  const tarballPath = path.join(RELEASE_DIR, `stratum-${platformArch}.tar.gz`);
-  execFileSync("tar", ["-czf", tarballPath, "-C", RELEASE_DIR, "stratum", "better_sqlite3.node", "web-client"]);
+  const tarballPath = path.join(RELEASE_DIR, `tidemark-${platformArch}.tar.gz`);
+  execFileSync("tar", ["-czf", tarballPath, "-C", RELEASE_DIR, "tidemark", "better_sqlite3.node", "web-client"]);
 
   console.log(`\nRelease directory: ${RELEASE_DIR}`);
-  console.log("Contents: stratum, better_sqlite3.node, web-client/ — ship all three together.");
+  console.log("Contents: tidemark, better_sqlite3.node, web-client/ — ship all three together.");
   console.log(`Tarball: ${tarballPath}`);
 }
 

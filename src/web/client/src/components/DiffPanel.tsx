@@ -37,17 +37,17 @@ export default function DiffPanel({ table }: Props) {
       <div className="toolbar">
         <div className="form-row">
           <label>From</label>
-          <input list="stratum-time-points" value={from} onChange={(e) => setFrom(e.target.value)} />
+          <input list="tidemark-time-points" value={from} onChange={(e) => setFrom(e.target.value)} />
         </div>
         <div className="form-row">
           <label>To</label>
-          <input list="stratum-time-points" value={to} onChange={(e) => setTo(e.target.value)} />
+          <input list="tidemark-time-points" value={to} onChange={(e) => setTo(e.target.value)} />
         </div>
         <button className="btn primary" onClick={runDiff} disabled={loading}>
           {loading ? "Diffing…" : "Show diff"}
         </button>
       </div>
-      <datalist id="stratum-time-points">
+      <datalist id="tidemark-time-points">
         <option value="NOW" />
         {timeline?.tx.map((t) => <option key={t.tx_id} value={`v${t.tx_id}`} />)}
         {timeline?.snapshots.map((s) => <option key={s.tag} value={s.tag} />)}

@@ -1,6 +1,6 @@
 import type Database from "better-sqlite3";
 import { currentActor, nowIso } from "./db.js";
-import { QuerySyntaxError, StratumError, UnknownTableError } from "./errors.js";
+import { QuerySyntaxError, TidemarkError, UnknownTableError } from "./errors.js";
 import { decodeValue } from "./serialize.js";
 import { quoteIdent } from "./sqlshape.js";
 import type { ChangeOp, SqlValue } from "./types.js";
@@ -12,10 +12,10 @@ export function resolveRowIdsFromWhere(
   whereClause: string | null,
 ): number[] {
   const sql =
-    `SELECT rowid AS __stratum_rowid FROM ${quoteIdent(table)}` +
+    `SELECT rowid AS __tidemark_rowid FROM ${quoteIdent(table)}` +
     (whereClause ? ` WHERE ${whereClause}` : "");
-  const rows = db.prepare(sql).all() as { __stratum_rowid: number }[];
-  return rows.map((r) => Number(r.__stratum_rowid));
+  const rows = db.prepare(sql).all() as { __tidemark_rowid: number }[];
+  return rows.map((r) => Number(r.__tidemark_rowid));
 }
 
 export interface HistoryRecord {
@@ -35,7 +35,7 @@ export function getHistory(db: Database.Database, table: string, rowIds: number[
   const rows = db
     .prepare(
       `SELECT row_id, column_name, op, old_value, new_value, changed_by, changed_at, tx_id
-       FROM __stratum_history
+       FROM __tidemark_history
        WHERE table_name = ? AND row_id IN (${placeholders})
        ORDER BY changed_at ASC, id ASC`,
     )
@@ -86,10 +86,10 @@ export function getBlame(db: Database.Database, table: string, rowIds: number[])
   const rows = db
     .prepare(
       `SELECT h.row_id, h.column_name, h.old_value, h.new_value, h.changed_by, h.changed_at, h.op, h.tx_id
-       FROM __stratum_history h
+       FROM __tidemark_history h
        INNER JOIN (
          SELECT row_id, column_name, MAX(id) AS max_id
-         FROM __stratum_history
+         FROM __tidemark_history
          WHERE table_name = ? AND row_id IN (${placeholders})
          GROUP BY row_id, column_name
        ) latest
@@ -121,16 +121,16 @@ export function getBlame(db: Database.Database, table: string, rowIds: number[])
 }
 
 export function createSnapshot(db: Database.Database, tag: string, tableScope: string | null = null): void {
-  const existing = db.prepare(`SELECT 1 FROM __stratum_snapshots WHERE tag = ?`).get(tag);
+  const existing = db.prepare(`SELECT 1 FROM __tidemark_snapshots WHERE tag = ?`).get(tag);
   if (existing) {
-    throw new StratumError(`A snapshot tagged "${tag}" already exists. Snapshot tags must be unique.`);
+    throw new TidemarkError(`A snapshot tagged "${tag}" already exists. Snapshot tags must be unique.`);
   }
   const changedAt = nowIso();
   const actor = currentActor();
   const txId = db
-    .prepare(`INSERT INTO __stratum_tx (changed_at, changed_by, label) VALUES (?, ?, ?)`)
+    .prepare(`INSERT INTO __tidemark_tx (changed_at, changed_by, label) VALUES (?, ?, ?)`)
     .run(changedAt, actor, `snapshot:${tag}`).lastInsertRowid;
-  db.prepare(`INSERT INTO __stratum_snapshots (tag, tx_id, changed_at, table_scope) VALUES (?, ?, ?, ?)`).run(
+  db.prepare(`INSERT INTO __tidemark_snapshots (tag, tx_id, changed_at, table_scope) VALUES (?, ?, ?, ?)`).run(
     tag,
     Number(txId),
     changedAt,
@@ -145,7 +145,7 @@ export function listSnapshots(db: Database.Database): {
   tableScope: string | null;
 }[] {
   const rows = db
-    .prepare(`SELECT tag, tx_id, changed_at, table_scope FROM __stratum_snapshots ORDER BY changed_at DESC`)
+    .prepare(`SELECT tag, tx_id, changed_at, table_scope FROM __tidemark_snapshots ORDER BY changed_at DESC`)
     .all() as { tag: string; tx_id: number; changed_at: string; table_scope: string | null }[];
   return rows.map((r) => ({ tag: r.tag, txId: r.tx_id, changedAt: r.changed_at, tableScope: r.table_scope }));
 }

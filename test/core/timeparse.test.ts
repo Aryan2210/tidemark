@@ -1,10 +1,10 @@
 import { describe, expect, it, afterEach, beforeEach } from "vitest";
 import { openTempDb } from "./helpers.js";
 import { resolveTimeExpression } from "../../src/core/index.js";
-import type { StratumDatabase } from "../../src/core/index.js";
+import type { TidemarkDatabase } from "../../src/core/index.js";
 
 describe("resolveTimeExpression", () => {
-  let db: StratumDatabase;
+  let db: TidemarkDatabase;
   let cleanup: () => void;
 
   beforeEach(() => {

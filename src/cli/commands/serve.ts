@@ -12,13 +12,13 @@ export function registerServe(program: Command): void {
       "after",
       `
 Example:
-  $ stratum serve mydb --port 4321
+  $ tidemark serve mydb --port 4321
   Local web UI running at http://localhost:4321`,
     )
     .action(async (dbName: string, opts: { port: string }) => {
       const filePath = resolveDbPath(dbName);
       if (!fs.existsSync(filePath)) {
-        console.error(chalk.red(`Error: ${filePath} doesn't exist. Run "stratum init ${dbName}" first.`));
+        console.error(chalk.red(`Error: ${filePath} doesn't exist. Run "tidemark init ${dbName}" first.`));
         process.exitCode = 1;
         return;
       }

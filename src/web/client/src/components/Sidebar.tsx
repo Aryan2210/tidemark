@@ -11,7 +11,7 @@ export default function Sidebar({ tables, selected, onSelect }: Props) {
     <div className="sidebar">
       <div className="sidebar-header">
         <span className="dot" />
-        Stratum
+        Tidemark
       </div>
       <ul className="table-list">
         {tables.length === 0 && <li style={{ padding: 10, color: "var(--text-dim)" }}>No tables yet</li>}

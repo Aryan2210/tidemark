@@ -1,7 +1,7 @@
 import type { Command } from "commander";
 import fs from "node:fs";
 import chalk from "chalk";
-import { StratumDatabase, createSnapshot, resolveDbPath } from "../../core/index.js";
+import { TidemarkDatabase, createSnapshot, resolveDbPath } from "../../core/index.js";
 import { formatError } from "../format.js";
 
 export function registerSnapshot(program: Command): void {
@@ -14,19 +14,19 @@ export function registerSnapshot(program: Command): void {
       "after",
       `
 Example:
-  $ stratum snapshot mydb --tag=pre-migration
+  $ tidemark snapshot mydb --tag=pre-migration
   Snapshot "pre-migration" created.
 
-Use the tag later with AS OF / DIFF / ROLLBACK: stratum query mydb "SELECT * FROM users AS OF 'pre-migration'"`,
+Use the tag later with AS OF / DIFF / ROLLBACK: tidemark query mydb "SELECT * FROM users AS OF 'pre-migration'"`,
     )
     .action((dbName: string, opts: { tag: string; table?: string }) => {
       const filePath = resolveDbPath(dbName);
       if (!fs.existsSync(filePath)) {
-        console.error(chalk.red(`Error: ${filePath} doesn't exist. Run "stratum init ${dbName}" first.`));
+        console.error(chalk.red(`Error: ${filePath} doesn't exist. Run "tidemark init ${dbName}" first.`));
         process.exitCode = 1;
         return;
       }
-      const db = new StratumDatabase(filePath);
+      const db = new TidemarkDatabase(filePath);
       try {
         createSnapshot(db.raw, opts.tag, opts.table ?? null);
         console.log(chalk.green(`Snapshot "${opts.tag}" created.`));

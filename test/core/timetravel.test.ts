@@ -1,9 +1,9 @@
 import { describe, expect, it, afterEach, beforeEach } from "vitest";
 import { openTempDb } from "./helpers.js";
-import type { StratumDatabase } from "../../src/core/index.js";
+import type { TidemarkDatabase } from "../../src/core/index.js";
 
 describe("time travel: AS OF / DIFF / ROLLBACK", () => {
-  let db: StratumDatabase;
+  let db: TidemarkDatabase;
   let cleanup: () => void;
 
   beforeEach(() => {
@@ -81,7 +81,7 @@ describe("time travel: AS OF / DIFF / ROLLBACK", () => {
     // the rollback itself must be new history, not a rewrite — the bad age=99 write still exists
     const stillThere = db.raw
       .prepare(
-        `SELECT 1 FROM __stratum_history WHERE row_id = 1 AND column_name = 'age' AND new_value LIKE '%99%'`,
+        `SELECT 1 FROM __tidemark_history WHERE row_id = 1 AND column_name = 'age' AND new_value LIKE '%99%'`,
       )
       .get();
     expect(stillThere).toBeTruthy();

@@ -3,17 +3,17 @@ import os from "node:os";
 import path from "node:path";
 import fs from "node:fs";
 
-export const RESERVED_TABLE_PREFIX = "__stratum_";
+export const RESERVED_TABLE_PREFIX = "__tidemark_";
 
 export const RESERVED_TABLES = [
-  "__stratum_history",
-  "__stratum_tx",
-  "__stratum_snapshots",
-  "__stratum_meta",
+  "__tidemark_history",
+  "__tidemark_tx",
+  "__tidemark_snapshots",
+  "__tidemark_meta",
 ] as const;
 
-/** Extension used for Stratum database files, mirroring SQLite/DuckDB's own-extension convention. */
-export const DB_EXTENSION = ".strat";
+/** Extension used for Tidemark database files, mirroring SQLite/DuckDB's own-extension convention. */
+export const DB_EXTENSION = ".tide";
 
 export function resolveDbPath(nameOrPath: string): string {
   if (nameOrPath.endsWith(DB_EXTENSION)) return path.resolve(nameOrPath);
@@ -21,7 +21,7 @@ export function resolveDbPath(nameOrPath: string): string {
 }
 
 export function currentActor(): string {
-  return process.env["STRATUM_USER"] ?? os.userInfo().username ?? "unknown";
+  return process.env["TIDEMARK_USER"] ?? os.userInfo().username ?? "unknown";
 }
 
 export function nowIso(): string {
@@ -42,7 +42,7 @@ function nativeBindingPath(): string | undefined {
   return path.join(path.dirname(process.execPath), "better_sqlite3.node");
 }
 
-/** Opens (or creates) a Stratum database file and ensures internal bookkeeping tables exist. */
+/** Opens (or creates) a Tidemark database file and ensures internal bookkeeping tables exist. */
 export function openDatabase(filePath: string): Database.Database {
   const isNew = !fs.existsSync(filePath);
   const nativeBinding = nativeBindingPath();
@@ -52,7 +52,7 @@ export function openDatabase(filePath: string): Database.Database {
   bootstrap(db);
   if (isNew) {
     db.prepare(
-      `INSERT INTO __stratum_meta (key, value) VALUES ('created_at', ?), ('stratum_version', '0.1.0')`,
+      `INSERT INTO __tidemark_meta (key, value) VALUES ('created_at', ?), ('tidemark_version', '0.1.0')`,
     ).run(nowIso());
   }
   return db;
@@ -60,21 +60,21 @@ export function openDatabase(filePath: string): Database.Database {
 
 function bootstrap(db: Database.Database): void {
   db.exec(`
-    CREATE TABLE IF NOT EXISTS __stratum_meta (
+    CREATE TABLE IF NOT EXISTS __tidemark_meta (
       key   TEXT PRIMARY KEY,
       value TEXT
     );
 
-    CREATE TABLE IF NOT EXISTS __stratum_tx (
+    CREATE TABLE IF NOT EXISTS __tidemark_tx (
       tx_id      INTEGER PRIMARY KEY AUTOINCREMENT,
       changed_at TEXT NOT NULL,
       changed_by TEXT NOT NULL,
       label      TEXT
     );
 
-    CREATE TABLE IF NOT EXISTS __stratum_history (
+    CREATE TABLE IF NOT EXISTS __tidemark_history (
       id          INTEGER PRIMARY KEY AUTOINCREMENT,
-      tx_id       INTEGER NOT NULL REFERENCES __stratum_tx(tx_id),
+      tx_id       INTEGER NOT NULL REFERENCES __tidemark_tx(tx_id),
       table_name  TEXT NOT NULL,
       row_id      INTEGER NOT NULL,
       column_name TEXT NOT NULL,
@@ -86,12 +86,12 @@ function bootstrap(db: Database.Database): void {
     );
 
     CREATE INDEX IF NOT EXISTS idx_history_table_row
-      ON __stratum_history (table_name, row_id, changed_at);
+      ON __tidemark_history (table_name, row_id, changed_at);
 
     CREATE INDEX IF NOT EXISTS idx_history_table_time
-      ON __stratum_history (table_name, changed_at);
+      ON __tidemark_history (table_name, changed_at);
 
-    CREATE TABLE IF NOT EXISTS __stratum_snapshots (
+    CREATE TABLE IF NOT EXISTS __tidemark_snapshots (
       tag         TEXT PRIMARY KEY,
       tx_id       INTEGER NOT NULL,
       changed_at  TEXT NOT NULL,
@@ -104,7 +104,7 @@ export function isReservedTable(name: string): boolean {
   return name.toLowerCase().startsWith(RESERVED_TABLE_PREFIX);
 }
 
-/** Lists user-created tables (excludes __stratum_* internals and sqlite_* system tables). */
+/** Lists user-created tables (excludes __tidemark_* internals and sqlite_* system tables). */
 export function listUserTables(db: Database.Database): string[] {
   const rows = db
     .prepare(

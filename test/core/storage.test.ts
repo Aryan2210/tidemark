@@ -1,9 +1,9 @@
 import { describe, expect, it, afterEach, beforeEach } from "vitest";
 import { openTempDb } from "./helpers.js";
-import type { StratumDatabase } from "../../src/core/index.js";
+import type { TidemarkDatabase } from "../../src/core/index.js";
 
 describe("VersionedStore (write interception)", () => {
-  let db: StratumDatabase;
+  let db: TidemarkDatabase;
   let cleanup: () => void;
 
   beforeEach(() => {
@@ -16,7 +16,7 @@ describe("VersionedStore (write interception)", () => {
     db.query("INSERT INTO users (id, name, age) VALUES (1, 'Ada', 30)");
     const history = db.raw
       .prepare(
-        `SELECT column_name, old_value, new_value, op FROM __stratum_history WHERE row_id = 1 ORDER BY id`,
+        `SELECT column_name, old_value, new_value, op FROM __tidemark_history WHERE row_id = 1 ORDER BY id`,
       )
       .all() as { column_name: string; old_value: string | null; new_value: string | null; op: string }[];
     expect(history).toHaveLength(3);
@@ -40,7 +40,7 @@ describe("VersionedStore (write interception)", () => {
     db.query("UPDATE users SET age = 31 WHERE id = 1");
     const updates = db.raw
       .prepare(
-        `SELECT column_name, old_value, new_value FROM __stratum_history WHERE row_id = 1 AND op = 'UPDATE'`,
+        `SELECT column_name, old_value, new_value FROM __tidemark_history WHERE row_id = 1 AND op = 'UPDATE'`,
       )
       .all() as { column_name: string }[];
     expect(updates).toHaveLength(1);
@@ -49,9 +49,9 @@ describe("VersionedStore (write interception)", () => {
 
   it("UPDATE with no matching rows is a no-op (no new tx, no history)", () => {
     db.query("INSERT INTO users (id, name, age) VALUES (1, 'Ada', 30)");
-    const before = db.raw.prepare(`SELECT COUNT(*) AS n FROM __stratum_history`).get() as { n: number };
+    const before = db.raw.prepare(`SELECT COUNT(*) AS n FROM __tidemark_history`).get() as { n: number };
     db.query("UPDATE users SET age = 99 WHERE id = 999");
-    const after = db.raw.prepare(`SELECT COUNT(*) AS n FROM __stratum_history`).get() as { n: number };
+    const after = db.raw.prepare(`SELECT COUNT(*) AS n FROM __tidemark_history`).get() as { n: number };
     expect(after.n).toBe(before.n);
   });
 
@@ -62,7 +62,7 @@ describe("VersionedStore (write interception)", () => {
     expect(rows).toHaveLength(0);
     const deletes = db.raw
       .prepare(
-        `SELECT column_name, old_value, new_value FROM __stratum_history WHERE row_id = 1 AND op = 'DELETE'`,
+        `SELECT column_name, old_value, new_value FROM __tidemark_history WHERE row_id = 1 AND op = 'DELETE'`,
       )
       .all() as { column_name: string; old_value: string | null; new_value: string | null }[];
     expect(deletes).toHaveLength(3);
@@ -70,9 +70,9 @@ describe("VersionedStore (write interception)", () => {
     expect(deletes.every((d) => d.old_value !== null)).toBe(true);
   });
 
-  it("rejects direct writes to reserved __stratum_ tables", () => {
-    expect(() => db.query("INSERT INTO __stratum_history (id) VALUES (1)")).toThrow(/reserved/i);
-    expect(() => db.query("CREATE TABLE __stratum_evil (x INTEGER)")).toThrow(/reserved/i);
+  it("rejects direct writes to reserved __tidemark_ tables", () => {
+    expect(() => db.query("INSERT INTO __tidemark_history (id) VALUES (1)")).toThrow(/reserved/i);
+    expect(() => db.query("CREATE TABLE __tidemark_evil (x INTEGER)")).toThrow(/reserved/i);
   });
 
   it("round-trips string, integer, float, null, and blob values through AS OF reconstruction", () => {

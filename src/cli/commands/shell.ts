@@ -4,10 +4,10 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import readline from "node:readline";
-import { StratumDatabase, listUserTables, resolveDbPath } from "../../core/index.js";
+import { TidemarkDatabase, listUserTables, resolveDbPath } from "../../core/index.js";
 import { formatError, formatResult } from "../format.js";
 
-const HISTORY_FILE = path.join(os.homedir(), ".stratum_history");
+const HISTORY_FILE = path.join(os.homedir(), ".tidemark_history");
 const HISTORY_LIMIT = 1000;
 
 const KEYWORDS = [
@@ -37,7 +37,7 @@ const KEYWORDS = [
 ];
 
 const HELP_TEXT = `
-Stratum shell — ordinary SQL plus time-travel verbs. Statements end with ";".
+Tidemark shell — ordinary SQL plus time-travel verbs. Statements end with ";".
 
   SELECT * FROM users;
   SELECT * FROM users AS OF '3 days ago';
@@ -76,7 +76,7 @@ function appendHistory(statement: string): void {
   }
 }
 
-function makeCompleter(db: StratumDatabase): (line: string) => [string[], string] {
+function makeCompleter(db: TidemarkDatabase): (line: string) => [string[], string] {
   return (line: string) => {
     const tables = listUserTables(db.raw);
     const candidates = [...KEYWORDS, ...tables];
@@ -87,7 +87,7 @@ function makeCompleter(db: StratumDatabase): (line: string) => [string[], string
   };
 }
 
-function handleDotCommand(cmd: string, db: StratumDatabase, rl: readline.Interface): void {
+function handleDotCommand(cmd: string, db: TidemarkDatabase, rl: readline.Interface): void {
   const [name, ...args] = cmd.slice(1).trim().split(/\s+/);
   switch (name) {
     case "exit":
@@ -116,7 +116,7 @@ function handleDotCommand(cmd: string, db: StratumDatabase, rl: readline.Interfa
     }
     case "snapshots": {
       const result = db.query(
-        `SELECT tag, changed_at, table_scope FROM __stratum_snapshots ORDER BY changed_at DESC`,
+        `SELECT tag, changed_at, table_scope FROM __tidemark_snapshots ORDER BY changed_at DESC`,
       );
       console.log(formatResult(result));
       return;
@@ -126,7 +126,7 @@ function handleDotCommand(cmd: string, db: StratumDatabase, rl: readline.Interfa
   }
 }
 
-function runStatement(db: StratumDatabase, statement: string): void {
+function runStatement(db: TidemarkDatabase, statement: string): void {
   try {
     const result = db.query(statement);
     const output = formatResult(result);
@@ -145,14 +145,14 @@ export function registerShell(program: Command): void {
       "after",
       `
 Example:
-  $ stratum shell mydb
-  stratum> SELECT * FROM users AS OF '3 days ago';`,
+  $ tidemark shell mydb
+  tidemark> SELECT * FROM users AS OF '3 days ago';`,
     )
     .action((dbName: string) => {
       const filePath = resolveDbPath(dbName);
-      const db = new StratumDatabase(filePath);
+      const db = new TidemarkDatabase(filePath);
 
-      console.log(chalk.bold(`Stratum shell — ${filePath}`));
+      console.log(chalk.bold(`Tidemark shell — ${filePath}`));
       console.log(
         chalk.dim(`SQL + time-travel verbs. End statements with ";". Type .help for tips, .exit to quit.`),
       );
@@ -161,7 +161,7 @@ Example:
         input: process.stdin,
         output: process.stdout,
         history: loadHistory(),
-        prompt: "stratum> ",
+        prompt: "tidemark> ",
         completer: makeCompleter(db),
       });
 
@@ -185,7 +185,7 @@ Example:
         if (/;\s*$/.test(buffer.trim())) {
           const statement = buffer.trim();
           buffer = "";
-          rl.setPrompt("stratum> ");
+          rl.setPrompt("tidemark> ");
           appendHistory(statement);
           runStatement(db, statement);
         } else {

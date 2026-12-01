@@ -1,9 +1,9 @@
 node_modules/
 dist/
-*.strat
-*.strat-journal
-*.strat-wal
-*.strat-shm
+*.tide
+*.tide-journal
+*.tide-wal
+*.tide-shm
 .DS_Store
 *.log
 coverage/

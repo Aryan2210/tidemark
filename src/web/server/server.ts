@@ -2,7 +2,7 @@ import chalk from "chalk";
 import express from "express";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { StratumDatabase } from "../../core/index.js";
+import { TidemarkDatabase } from "../../core/index.js";
 import { buildApiRouter } from "./api.js";
 
 // Inside a pkg-packaged binary (see scripts/build-binary.mjs), bundling flattens this
@@ -24,7 +24,7 @@ const CLIENT_DIST = (process as unknown as { pkg?: unknown }).pkg
 const BIND_HOST = "127.0.0.1";
 
 export async function startServer(dbPath: string, port: number): Promise<void> {
-  const db = new StratumDatabase(dbPath);
+  const db = new TidemarkDatabase(dbPath);
   const app = express();
 
   app.use(express.json());
@@ -37,14 +37,14 @@ export async function startServer(dbPath: string, port: number): Promise<void> {
         res
           .status(503)
           .send(
-            "Stratum web UI hasn't been built yet. Run `npm run build:client` in this repo, or use `stratum shell` / `stratum query` in the meantime.",
+            "Tidemark web UI hasn't been built yet. Run `npm run build:client` in this repo, or use `tidemark shell` / `tidemark query` in the meantime.",
           );
       }
     });
   });
 
   const server = app.listen(port, BIND_HOST, () => {
-    console.log(chalk.bold(`Stratum web UI — ${dbPath}`));
+    console.log(chalk.bold(`Tidemark web UI — ${dbPath}`));
     console.log(chalk.green(`Listening on http://localhost:${port}`));
     console.log(chalk.dim("Press Ctrl+C to stop."));
   });

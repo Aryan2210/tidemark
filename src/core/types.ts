@@ -6,7 +6,7 @@ export type Row = Record<string, SqlValue>;
 
 export type ChangeOp = "INSERT" | "UPDATE" | "DELETE";
 
-/** One denormalized entry in __stratum_history: a single column's change. */
+/** One denormalized entry in __tidemark_history: a single column's change. */
 export interface HistoryEntry {
   id: number;
   txId: number;
@@ -27,7 +27,7 @@ export interface SnapshotRecord {
   tableScope: string | null;
 }
 
-/** Uniform shape every query path (plain SQL or a Stratum verb) resolves to. */
+/** Uniform shape every query path (plain SQL or a Tidemark verb) resolves to. */
 export interface QueryResult {
   kind: "rows" | "info";
   columns: string[];
@@ -37,7 +37,7 @@ export interface QueryResult {
 }
 
 export interface TimeResolution {
-  /** The authoritative cutoff: the highest __stratum_tx id included, inclusive. */
+  /** The authoritative cutoff: the highest __tidemark_tx id included, inclusive. */
   cutoffTxId: number;
   /** ISO-8601 timestamp for human-readable display/echo only — not used for filtering. */
   cutoff: string;
