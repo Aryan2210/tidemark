@@ -28,7 +28,7 @@ export async function startServer(dbPath: string, port: number): Promise<void> {
   const app = express();
 
   app.use(express.json());
-  app.use("/api", buildApiRouter(db));
+  app.use("/api", buildApiRouter(db, { dbFile: path.basename(dbPath) }));
 
   app.use(express.static(CLIENT_DIST));
   app.get(/^(?!\/api).*/, (_req, res) => {

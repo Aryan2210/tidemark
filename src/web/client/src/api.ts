@@ -23,7 +23,19 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
   return res.json() as Promise<T>;
 }
 
+export interface Meta {
+  name: string;
+  dbFile: string;
+  demo: boolean;
+  version: string;
+  resetMinutes?: number;
+}
+
 export const api = {
+  meta: () => request<Meta>("/meta"),
+
+  resetDemo: () => request<{ ok: true }>("/demo/reset", { method: "POST" }),
+
   listTables: () => request<{ tables: TableInfo[] }>("/tables"),
 
   getRows: (table: string, opts: { limit?: number; offset?: number; asOfTx?: number } = {}) => {

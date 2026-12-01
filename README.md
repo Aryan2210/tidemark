@@ -2,9 +2,9 @@
 
 **A single-file database that remembers everything, automatically.**
 
-![Dragging the Time Machine slider through a database's history in the Tidemark web UI, live-updating the data grid and pausing on a named snapshot tag](docs/assets/demo-time-machine.gif)
+**Live demo: [LIVE_URL](https://LIVE_URL)** — a public sandbox of the web UI with a sample database. Edit anything, then scrub back through time; it resets itself every 30 minutes.
 
-*The Time Machine: drag through your database's full history, live. This is `tidemark serve`, not a mockup — see the [60-second quickstart](#60-second-quickstart) to run it yourself.*
+![The Tidemark web UI: the Time Machine scrubbed back to an earlier version of the customers table](docs/assets/time-machine.png)
 
 ## The problem
 
@@ -42,18 +42,28 @@ Tidemark is not trying to win on any row where "single-node embedded tool" isn't
 
 ## Install
 
+Tidemark isn't published to npm yet, so install it from source (Node.js 18+):
+
 ```bash
-# npm (recommended — requires Node.js >= 18)
-npm install -g tidemark-db
-
-# or run without installing
-npx tidemark-db init mydb
-
-# curl install script (downloads a prebuilt binary, or falls back to npm)
-curl -fsSL https://raw.githubusercontent.com/Aryan2210/tidemark/main/scripts/install.sh | sh
+git clone https://github.com/Aryan2210/tidemark.git
+cd tidemark
+npm install
+npm run build
+npm link            # puts the `tidemark` command on your PATH
 ```
 
-> No tagged release exists yet (see [.github/workflows/release.yml](.github/workflows/release.yml)), so the curl script currently falls through to its `npm install -g tidemark-db` fallback path — that part is real and tested. Once a `v*.*.*` tag is pushed, CI builds and attaches the prebuilt binaries and the script picks them up automatically. See [STATUS.md](STATUS.md) for the exact state.
+Prebuilt single-file binaries are produced by [the release workflow](.github/workflows/release.yml) whenever a `v*.*.*` tag is pushed; the [install script](scripts/install.sh) picks them up once a release exists.
+
+## Web UI
+
+`tidemark serve mydb` opens a local web UI (the same one as the [live demo](https://LIVE_URL)):
+
+- **Time Machine** — drag or replay through every version of a table; snapshot tags sit on the timeline.
+- **Row history** — open any row to see each change to it as a timeline: who, when, and old → new values.
+- **Diff** and **Blame** — compare any two points in time, or click a cell to see who last changed it.
+- **Snapshots** — create, view, diff against, and roll back to named snapshots without touching the CLI.
+- **SQL editor** — time-travel verbs, autocomplete, query history, saved queries, and CSV/JSON export of results.
+- **Activity feed** — every write as a version, one click from opening the Time Machine there.
 
 ## 60-second quickstart
 
@@ -174,12 +184,11 @@ better-sqlite3 provides storage, transactions, and the SQL engine itself — Tid
 - [x] Core versioning engine + time-travel query grammar
 - [x] CLI with REPL, natural-language time parsing
 - [x] Web UI: table browser, SQL editor, Time Machine scrubber, diff view, blame popover
+- [x] Web UI v2: row history timeline, snapshots panel, activity feed, query history, saved queries, result export
+- [x] Hosted, no-install demo sandbox
 - [ ] npm package + curl-installable prebuilt binaries
 - [ ] Compaction / history-purge tooling for long-lived databases
-- [ ] Hosted, no-install browser playground (future work — not a v1 promise)
 - [ ] Git-style branching (exploratory — not committed)
-
-See [STATUS.md](STATUS.md) for the live, phase-by-phase build state.
 
 ## Who this is for
 

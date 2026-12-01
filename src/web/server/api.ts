@@ -19,6 +19,8 @@ import type { TidemarkDatabase } from "../../core/index.js";
 import { isTransferFormat, parseCsv, parseJsonRows, toCsv, toJson, toSqlInserts } from "../../core/transfer.js";
 import type { Row } from "../../core/types.js";
 
+const TIDEMARK_VERSION = "0.2.0";
+
 type Handler = (req: Request, res: Response) => void;
 
 /** Wraps a handler so TidemarkError becomes a clean 4xx JSON body instead of an unhandled throw. */
@@ -87,11 +89,29 @@ function toJsonRow(row: Row): Record<string, unknown> {
   return out;
 }
 
-export function buildApiRouter(db: TidemarkDatabase): Router {
+export interface ApiOptions {
+  /** File name shown in the UI header. */
+  dbFile: string;
+  /** Hosted public sandbox (see demo.ts): the UI shows a banner and a reset button. */
+  demo?: boolean;
+  resetMinutes?: number;
+}
+
+export function buildApiRouter(db: TidemarkDatabase, options: ApiOptions = { dbFile: "database.tide" }): Router {
   const router = Router();
 
   router.get("/health", (_req, res) => {
     res.json({ ok: true });
+  });
+
+  router.get("/meta", (_req, res) => {
+    res.json({
+      name: "Tidemark",
+      version: TIDEMARK_VERSION,
+      dbFile: options.dbFile,
+      demo: options.demo ?? false,
+      resetMinutes: options.resetMinutes,
+    });
   });
 
   router.get(

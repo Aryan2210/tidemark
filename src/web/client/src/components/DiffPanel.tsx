@@ -4,19 +4,32 @@ import type { DiffEntry, TimelineResponse } from "../types";
 
 interface Props {
   table: string;
+  /** Pre-fills "From" and runs the diff immediately (used by the Snapshots tab). */
+  initialFrom?: string | undefined;
 }
 
-export default function DiffPanel({ table }: Props) {
+export default function DiffPanel({ table, initialFrom }: Props) {
   const [timeline, setTimeline] = useState<TimelineResponse | null>(null);
-  const [from, setFrom] = useState("v1");
+  const [from, setFrom] = useState(initialFrom ?? "v1");
   const [to, setTo] = useState("NOW");
   const [entries, setEntries] = useState<DiffEntry[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
-    api.getTimeline().then(setTimeline);
+    api.getTimeline().then((tl) => {
+      setTimeline(tl);
+      // Default to "since the latest snapshot" — far more useful than "since v1".
+      const latest = [...tl.snapshots].sort((a, b) => b.txId - a.txId)[0];
+      if (!initialFrom && latest) setFrom(latest.tag);
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  useEffect(() => {
+    if (initialFrom) void runDiff();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [table, initialFrom]);
 
   async function runDiff() {
     setError(null);
@@ -34,14 +47,14 @@ export default function DiffPanel({ table }: Props) {
 
   return (
     <div>
-      <div className="toolbar">
+      <div className="diff-bar">
         <div className="form-row">
           <label>From</label>
-          <input list="tidemark-time-points" value={from} onChange={(e) => setFrom(e.target.value)} />
+          <input className="mono" list="tidemark-time-points" value={from} onChange={(e) => setFrom(e.target.value)} />
         </div>
         <div className="form-row">
           <label>To</label>
-          <input list="tidemark-time-points" value={to} onChange={(e) => setTo(e.target.value)} />
+          <input className="mono" list="tidemark-time-points" value={to} onChange={(e) => setTo(e.target.value)} />
         </div>
         <button className="btn primary" onClick={runDiff} disabled={loading}>
           {loading ? "Diffing…" : "Show diff"}
@@ -56,6 +69,7 @@ export default function DiffPanel({ table }: Props) {
       {error && <div className="error-banner">{error}</div>}
 
       {entries && (
+        <div className="grid-wrap">
         <table className="grid">
           <thead>
             <tr>
@@ -74,8 +88,8 @@ export default function DiffPanel({ table }: Props) {
                 </td>
                 <td>{e.rowId}</td>
                 <td>{e.column}</td>
-                <td>{e.oldValue || <em>NULL</em>}</td>
-                <td>{e.newValue || <em>NULL</em>}</td>
+                <td className={e.oldValue ? "" : "null-value"}>{e.oldValue || "NULL"}</td>
+                <td className={e.newValue ? "" : "null-value"}>{e.newValue || "NULL"}</td>
               </tr>
             ))}
             {entries.length === 0 && (
@@ -87,6 +101,7 @@ export default function DiffPanel({ table }: Props) {
             )}
           </tbody>
         </table>
+        </div>
       )}
     </div>
   );

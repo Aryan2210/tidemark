@@ -13,4 +13,4 @@ src/web/client/node_modules/
 *.tsbuildinfo
 release/
 *.tgz
-.claude/
+.vercel

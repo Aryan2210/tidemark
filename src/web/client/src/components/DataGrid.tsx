@@ -2,17 +2,24 @@ import { useCallback, useEffect, useState } from "react";
 import { api, displayCell } from "../api";
 import type { Row, TableInfo } from "../types";
 import BlamePopover from "./BlamePopover";
+import RowTimeline from "./RowTimeline";
+import { Dropdown, useToast } from "./ui";
+import { Download, History, Plus, Trash } from "./icons";
 
 interface Props {
   table: TableInfo;
   readOnly: boolean;
   asOfTx?: number | undefined;
   blameMode: boolean;
+  /** Called after any write so the parent can refresh row counts and the timeline. */
+  onChanged?: () => void;
 }
 
 const PAGE_SIZE = 50;
 
-export default function DataGrid({ table, readOnly, asOfTx, blameMode }: Props) {
+export default function DataGrid({ table, readOnly, asOfTx, blameMode, onChanged }: Props) {
+  const toast = useToast();
+  const [historyRow, setHistoryRow] = useState<number | null>(null);
   const [rows, setRows] = useState<Row[]>([]);
   const [columns, setColumns] = useState<string[]>([]);
   const [total, setTotal] = useState(0);
@@ -47,7 +54,10 @@ export default function DataGrid({ table, readOnly, asOfTx, blameMode }: Props) 
     load();
   }, [load, reloadTick]);
 
-  const refresh = () => setReloadTick((t) => t + 1);
+  const refresh = () => {
+    setReloadTick((t) => t + 1);
+    onChanged?.();
+  };
 
   const pkColumn = table.columns.find((c) => c.pk)?.name;
 
@@ -85,6 +95,7 @@ export default function DataGrid({ table, readOnly, asOfTx, blameMode }: Props) 
       return;
     try {
       await api.deleteRow(table.name, rowId);
+      toast("success", `Deleted row ${rowId} — still recoverable from history.`);
       refresh();
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e));
@@ -99,6 +110,7 @@ export default function DataGrid({ table, readOnly, asOfTx, blameMode }: Props) 
         if (raw !== undefined && raw !== "") values[col.name] = coerceInput(raw);
       }
       await api.insertRow(table.name, values);
+      toast("success", `Inserted a row into ${table.name}.`);
       setShowNewRow(false);
       setNewRowValues({});
       refresh();
@@ -112,56 +124,62 @@ export default function DataGrid({ table, readOnly, asOfTx, blameMode }: Props) 
       {error && <div className="error-banner">{error}</div>}
       <div className="toolbar">
         {!readOnly && (
-          <button className="btn" onClick={() => setShowNewRow((s) => !s)}>
-            + New row
+          <button className={`btn${showNewRow ? " toggled" : ""}`} onClick={() => setShowNewRow((v) => !v)}>
+            <Plus /> New row
           </button>
         )}
-        <a className="btn" href={api.exportUrl(table.name, "csv", asOfTx)} download>
-          Export CSV
-        </a>
-        <a className="btn" href={api.exportUrl(table.name, "json", asOfTx)} download>
-          Export JSON
-        </a>
-        <a className="btn" href={api.exportUrl(table.name, "sql", asOfTx)} download>
-          Export SQL
-        </a>
-        {readOnly && <span style={{ color: "var(--text-dim)", fontSize: 12 }}>Read-only (historical view)</span>}
+        {readOnly && <span className="readonly-note">● Viewing a past version — read-only</span>}
+        <span className="grow" />
+        <Dropdown
+          label={
+            <>
+              <Download /> Export
+            </>
+          }
+        >
+          {(["csv", "json", "sql"] as const).map((f) => (
+            <a key={f} href={api.exportUrl(table.name, f, asOfTx)} download>
+              {f.toUpperCase()} <span className="hint">.{f}</span>
+            </a>
+          ))}
+        </Dropdown>
       </div>
 
       {showNewRow && !readOnly && (
-        <div className="toolbar" style={{ flexWrap: "wrap", background: "var(--bg-alt)", padding: 10, borderRadius: 8 }}>
+        <div className="new-row">
           {table.columns.map((c) => (
             <input
               key={c.name}
+              className="input"
               placeholder={c.name + (c.pk ? " (pk)" : "")}
               value={newRowValues[c.name] ?? ""}
               onChange={(e) => setNewRowValues((v) => ({ ...v, [c.name]: e.target.value }))}
-              style={{
-                padding: "6px 8px",
-                borderRadius: 6,
-                border: "1px solid var(--border)",
-                background: "var(--bg)",
-                color: "var(--text)",
-                width: 120,
-              }}
+              onKeyDown={(e) => e.key === "Enter" && submitNewRow()}
             />
           ))}
           <button className="btn primary" onClick={submitNewRow}>
-            Insert
+            Insert row
           </button>
         </div>
       )}
 
-      <div style={{ overflowX: "auto" }}>
-        <table className="grid">
+      <div className="grid-wrap">
+        <table className={`grid${blameMode ? " blame" : ""}`}>
           <thead>
             <tr>
               {columns
                 .filter((c) => c !== "__row_id")
-                .map((c) => (
-                  <th key={c}>{c}</th>
-                ))}
-              {!readOnly && <th></th>}
+                .map((c) => {
+                  const info = table.columns.find((col) => col.name === c);
+                  return (
+                    <th key={c}>
+                      {info?.pk && <span className="pk">◆</span>}
+                      {c}
+                      {info?.type && <span className="type">{info.type}</span>}
+                    </th>
+                  );
+                })}
+              <th></th>
             </tr>
           </thead>
           <tbody>
@@ -204,18 +222,23 @@ export default function DataGrid({ table, readOnly, asOfTx, blameMode }: Props) 
                               }}
                             />
                           ) : (
-                            display || <>&mdash;</>
+                            display || "NULL"
                           )}
                         </td>
                       );
                     })}
-                  {!readOnly && (
-                    <td>
-                      <button className="btn" onClick={() => deleteRow(rowId)} title="Delete row">
-                        ✕
+                  <td className="actions">
+                    {rowId >= 0 && (
+                      <button className="btn ghost icon-only" onClick={() => setHistoryRow(rowId)} title="Row history">
+                        <History />
                       </button>
-                    </td>
-                  )}
+                    )}
+                    {!readOnly && (
+                      <button className="btn ghost icon-only danger" onClick={() => deleteRow(rowId)} title="Delete row">
+                        <Trash />
+                      </button>
+                    )}
+                  </td>
                 </tr>
               );
             })}
@@ -231,16 +254,20 @@ export default function DataGrid({ table, readOnly, asOfTx, blameMode }: Props) 
       </div>
 
       <div className="pagination">
-        <button className="btn" disabled={offset === 0} onClick={() => setOffset(Math.max(0, offset - PAGE_SIZE))}>
+        <button className="btn sm" disabled={offset === 0} onClick={() => setOffset(Math.max(0, offset - PAGE_SIZE))}>
           Prev
         </button>
         <span>
           {total === 0 ? 0 : offset + 1}–{Math.min(offset + PAGE_SIZE, total)} of {total}
         </span>
-        <button className="btn" disabled={offset + PAGE_SIZE >= total} onClick={() => setOffset(offset + PAGE_SIZE)}>
+        <button className="btn sm" disabled={offset + PAGE_SIZE >= total} onClick={() => setOffset(offset + PAGE_SIZE)}>
           Next
         </button>
       </div>
+
+      {historyRow !== null && (
+        <RowTimeline table={table.name} rowId={historyRow} onClose={() => setHistoryRow(null)} />
+      )}
 
       {blameTarget && (
         <BlamePopover

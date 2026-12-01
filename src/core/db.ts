@@ -52,7 +52,7 @@ export function openDatabase(filePath: string): Database.Database {
   bootstrap(db);
   if (isNew) {
     db.prepare(
-      `INSERT INTO __tidemark_meta (key, value) VALUES ('created_at', ?), ('tidemark_version', '0.1.0')`,
+      `INSERT INTO __tidemark_meta (key, value) VALUES ('created_at', ?), ('tidemark_version', '0.2.0')`,
     ).run(nowIso());
   }
   return db;

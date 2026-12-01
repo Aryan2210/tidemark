@@ -40,13 +40,13 @@ export default function BlamePopover({ table, rowId, column, x, y, onClose }: Pr
         }}
       />
       <div className="blame-popover" style={{ left: Math.min(x, window.innerWidth - 280), top: y + 8 }}>
-        <div style={{ fontWeight: 600, marginBottom: 4 }}>
-          {table}.{column} <span style={{ color: "var(--text-dim)", fontWeight: 400 }}>row {rowId}</span>
+        <div className="title">
+          {table}.{column} <span style={{ color: "var(--text-faint)", fontWeight: 400 }}>· row {rowId}</span>
         </div>
         {record === "loading" && <div style={{ color: "var(--text-dim)" }}>Loading…</div>}
         {record === null && <div style={{ color: "var(--text-dim)" }}>No history for this cell.</div>}
         {record && record !== "loading" && (
-          <dl style={{ margin: 0 }}>
+          <dl>
             <dt>Current value</dt>
             <dd>{record.currentValue || "NULL"}</dd>
             <dt>Previous value</dt>
